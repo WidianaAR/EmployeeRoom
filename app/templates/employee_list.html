@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h3>Daftar Karyawan</h3>
+<a href="add/" class="btn btn-sm btn-primary mb-5">Tambah Data</a>
+
+<table id="employeeTable" class="display">
+    <thead>
+        <tr>
+            <th>No</th>
+            <th>No Karyawan</th>
+            <th>Nama</th>
+            <th>Departemen</th>
+            <th>Status Kamar</th>
+            <th>Aktif</th>
+            <th>Aksi</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for emp in employees %}
+        <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ emp.employee_no }}</td>
+            <td>{{ emp.name }}</td>
+            <td>{{ emp.department.name|default:"-" }}</td>
+            <td>
+                {% if emp.room %}
+                {{ emp.room.name }}
+                {% else %}
+                Belum ditempatkan
+                {% endif %}
+            </td>
+            <td>{{ emp.is_active|yesno:"Ya,Tidak" }}</td>
+            <td>
+                <a href="/employee/update/edit:{{ emp.encrypt_id }}/" class="btn btn-sm btn-success">
+                    Ubah
+                </a>
+
+                <a href="/employee/update/delete:{{ emp.encrypt_id }}/" class="btn btn-sm btn-danger btn-delete"
+                    data-name="{{ emp.name }}">
+                    Hapus
+                </a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
+
+{% block script %}
+<script>
+    $(document).ready(function () {
+        $('#employeeTable').DataTable();
+
+        $('.btn-delete').on('click', function (e) {
+            e.preventDefault();
+
+            const url = $(this).attr('href');
+            const name = $(this).data('name');
+
+            const confirmDelete = confirm(
+                `Apakah Anda yakin ingin menghapus karyawan "${name}"?`
+            );
+
+            if (confirmDelete) {
+                window.location.href = url;
+            }
+        });
+    });
+</script>
+{% endblock %}

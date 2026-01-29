@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="modal fade" id="occupantModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Kelola Penghuni Kamar</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <div id="occupantModalBody" class="text-center">
+                    <div class="spinner-border" role="status"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h3>Daftar Kamar</h3>
+<a href="add/" class="btn btn-sm btn-primary mb-5">Tambah Data</a>
+
+<table id="roomTable" class="display">
+    <thead>
+        <tr>
+            <th>No.</th>
+            <th>Kode Kamar</th>
+            <th>Nama</th>
+            <th>Kategori</th>
+            <th>Kapasitas</th>
+            <th>Status</th>
+            <th>Penghuni</th>
+            <th>Aksi</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for room in rooms %}
+        <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ room.room_code|default:"-" }}</td>
+            <td>{{ room.name }}</td>
+            <td>{{ room.category.name }}</td>
+            <td>{{ room.category.capacity }}</td>
+            <td>
+                {% if room.is_full %}
+                <span class="badge bg-danger">Terisi</span>
+                {% else %}
+                <span class="badge bg-success">Kosong</span>
+                {% endif %}
+            </td>
+            <td>
+                {% if room.roomoccupant_set.all %}
+                <ul class="mb-0 list-unstyled">
+                    {% for occ in room.roomoccupant_set.all %}
+                    {% if occ.occupant_type == "employee" and occ.employee.is_active %}
+                    <li class="d-flex justify-content-between align-items-center">
+                        <span>{{ occ.employee.name }}</span>
+
+                        <a href="{% url 'occupant_delete' occ.encrypt_id %}" class="text-danger btn-delete-occupant"
+                            title="Hapus penghuni" data-name="{{ occ.employee.name }}">
+                            &times;
+                        </a>
+                    </li>
+                    {% elif occ.occupant_type == "guest" %}
+                    <li class="d-flex justify-content-between align-items-center">
+                        <span>Tamu ({{ occ.guest_count }})</span>
+
+                        <a href="{% url 'occupant_delete' occ.encrypt_id %}" class="text-danger btn-delete-occupant"
+                            title="Hapus penghuni" data-name="Tamu">
+                            &times;
+                        </a>
+                    </li>
+                    {% endif %}
+                    {% endfor %}
+                </ul>
+                {% else %}
+                -
+                {% endif %}
+            </td>
+            <td>
+                <a href="/room/update/edit:{{ room.encrypt_id }}/" class="btn btn-sm btn-success">
+                    Ubah
+                </a>
+
+                <a href="#" class="btn btn-sm btn-warning btn-occupant" data-room-id="{{ room.encrypt_id }}">
+                    Kelola Penghuni
+                </a>
+
+                <a href="/room/update/delete:{{ room.encrypt_id }}/" class="btn btn-sm btn-danger btn-delete"
+                    data-name="{{ room.name }}">
+                    Hapus
+                </a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
+
+{% block script %}
+<script>
+    $(document).ready(function () {
+        $('#roomTable').DataTable();
+
+        $('.btn-delete').on('click', function (e) {
+            e.preventDefault();
+            const url = $(this).attr('href');
+            const name = $(this).data('name');
+
+            if (confirm(`Apakah Anda yakin ingin menghapus kamar "${name}"?`)) {
+                window.location.href = url;
+            }
+        });
+
+        $('.btn-occupant').on('click', function (e) {
+            e.preventDefault();
+
+            const roomId = $(this).data('room-id');
+            const modal = new bootstrap.Modal(document.getElementById('occupantModal'));
+
+            $('#occupantModalBody').html(
+                '<div class="text-center"><div class="spinner-border"></div></div>'
+            );
+
+            modal.show();
+
+            $.get(`/room/occupant/form/${roomId}/`, function (response) {
+                $('#occupantModalBody').html(response);
+            });
+        });
+    });
+
+    $(document).on('submit', '#occupantForm', function (e) {
+        e.preventDefault();
+
+        const form = $(this);
+        const url = form.attr('action') || window.location.href;
+
+        $.ajax({
+            type: 'POST',
+            url: url,
+            data: form.serialize(),
+            success: function (response) {
+                if (response.success) {
+                    const modalEl = document.getElementById('occupantModal');
+                    const modal = bootstrap.Modal.getInstance(modalEl);
+                    modal.hide();
+                    location.reload();
+                } else {
+                    $('#occupantModalBody').html(response.html);
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

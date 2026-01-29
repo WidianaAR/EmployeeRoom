@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h6 class="mb-0">Tambah Karyawan</h6>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form.non_field_errors }}
+
+                    <!-- Employee No -->
+                    <div class="mb-3">
+                        <label class="form-label">Employee No</label>
+                        {{ form.employee_no }}
+                        {{ form.employee_no.errors }}
+                    </div>
+
+                    <!-- Name -->
+                    <div class="mb-3">
+                        <label class="form-label">Nama</label>
+                        {{ form.name }}
+                        {{ form.name.errors }}
+                    </div>
+
+                    <!-- Department -->
+                    <div class="mb-3">
+                        <label class="form-label">Department</label>
+                        {{ form.department }}
+                        {{ form.department.errors }}
+                    </div>
+
+                    <!-- Is Active (Checkbox Bootstrap) -->
+                    <div class="mb-3 form-check">
+                        {{ form.is_active }}
+                        <label class="form-check-label">
+                            Aktif
+                        </label>
+                        {{ form.is_active.errors }}
+                    </div>
+
+                    <div class="mt-4 pt-3 border-top d-flex justify-content-end">
+                        <a href="/employee/" class="btn btn-secondary me-2">Kembali</a>
+                        <button type="submit" class="btn btn-primary">
+                            Simpan
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

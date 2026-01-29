@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row align-items-center justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header">
+                <h6 class="mb-0">Tambah Kamar dan Penghuni</h6>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <h6 class="mb-3 text-primary">Data Kamar</h6>
+
+                    <div class="mb-3">
+                        <label class="form-label">Kode Kamar *</label>
+                        {{ form.room_code }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Nama Kamar *</label>
+                        {{ form.name }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Kategori *</label>
+                        {{ form.category }}
+                    </div>
+
+                    <div class="mt-4 pt-3 border-top d-flex justify-content-end">
+                        <a href="/room/" class="btn btn-secondary me-2">Kembali</a>
+                        <button type="submit" class="btn btn-primary">
+                            Simpan
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
